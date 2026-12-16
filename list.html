@@ -160,7 +160,7 @@ const STORAGE_KEY = "vocabSelectionState";
 const schedules = [
   {
     id: "2026-04-23",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "4/23 単語学習",
     dataFile: "data.txt",
     startPage: 16,
@@ -169,7 +169,7 @@ const schedules = [
   },
   {
     id: "2026-05-07",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "5/7 単語学習",
     dataFile: "data2.txt",
     startPage: 26,
@@ -178,7 +178,7 @@ const schedules = [
   },
   {
     id: "2026-05-14",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "5/14 単語学習",
     dataFile: "data3.txt",
     startPage: 36,
@@ -187,7 +187,7 @@ const schedules = [
   },
   {
     id: "2026-06-04",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/4 単語学習",
     dataFile: "data4.txt",
     startPage: 46,
@@ -196,7 +196,7 @@ const schedules = [
   },
   {
     id: "2026-06-11",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/11 単語学習",
     dataFile: "data5.txt",
     startPage: 56,
@@ -205,7 +205,7 @@ const schedules = [
   },
   {
     id: "2026-06-18",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/18 単語学習",
     dataFile: "data6.txt",
     startPage: 66,
@@ -214,7 +214,7 @@ const schedules = [
   },
   {
     id: "2026-06-25",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/25 単語学習",
     dataFile: "data7.txt",
     startPage: 76,
@@ -223,7 +223,7 @@ const schedules = [
   },
   {
     id: "2026-07-02",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "7/2 単語学習",
     dataFile: "data8.txt",
     startPage: 86,
@@ -236,7 +236,7 @@ const schedules = [
   // そのため startPage は書かず、linesPerRange: 10 のままにしてください。
   {
     id: "2026-10-15",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "10/15 単語学習",
     dataFile: "data9.txt",
     vocabStart: 951,
@@ -246,7 +246,7 @@ const schedules = [
   },
   {
     id: "2026-10-29",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "10/29 単語学習",
     dataFile: "data10.txt",
     vocabStart: 1001,
@@ -256,7 +256,7 @@ const schedules = [
   },
   {
     id: "2026-11-12",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "11/12 単語学習",
     dataFile: "data11.txt",
     vocabStart: 1051,
@@ -266,7 +266,7 @@ const schedules = [
   },
   {
     id: "2026-11-26",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "11/26 単語学習",
     dataFile: "data12.txt",
     vocabStart: 1101,
@@ -276,7 +276,7 @@ const schedules = [
   },
   {
     id: "2026-12-03",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "12/3 単語学習",
     dataFile: "data13.txt",
     vocabStart: 1151,
@@ -286,11 +286,23 @@ const schedules = [
   },
   {
     id: "2026-12-24",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "12/24 単語学習",
     dataFile: "data14.txt",
     vocabStart: 1201,
     vocabEnd: 1300,
+    linesPerRange: 10,
+    available: true
+  },
+  // ---- Language in Politics（政治用語リスト。用語と英語の定義）----
+  // format: "definition" のデータは「用語, 英語の定義」の2列。学習方法は「定義から英単語」になる。
+  {
+    id: "politics-vocab-100",
+    term: "Language in Politics",
+    label: "政治用語リスト 100語",
+    dataFile: "politics.txt",
+    format: "definition",
+    vocabStart: 1,
     linesPerRange: 10,
     available: true
   }
@@ -302,12 +314,21 @@ const JAPANESE = /[ぁ-んァ-ン一-龠]/;
 //   3列: 英文（( ) が空所）, 答え, 英文の日本語訳                … 春学期の形式
 //   5列: 英文, 答え, 英文の日本語訳, 見出し語, 単語の日本語訳     … 秋学期の形式
 //        （見出し語と単語の日本語訳は「日本語訳から英単語」の学習に使う）
-function parseData(data) {
+//   定義形式（schedules の format: "definition"）: 用語, 英語の定義  … Language in Politics の形式
+function parseData(data, format) {
   return data
     .trim()
     .split("\n")
     .filter(line => line.trim())
     .map((line, idx) => {
+      // 定義形式（format: "definition"）: 用語, 英語の定義。定義の中のカンマはそのままでよい
+      if (format === "definition") {
+        const comma = line.indexOf(",");
+        const term = (comma >= 0 ? line.slice(0, comma) : line).trim();
+        const definition = comma >= 0 ? line.slice(comma + 1).trim() : "";
+        return { id: idx, q: definition, a: term, jp: "", word: term, meaning: definition };
+      }
+
       const fields = line.split(",");
       const n = fields.length;
       const isJapanese = i => JAPANESE.test(fields[i] || "");
@@ -418,7 +439,7 @@ async function renderList() {
   try {
     const response = await fetch(`${schedule.dataFile}?v=${Date.now()}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    words = parseData(await response.text());
+    words = parseData(await response.text(), schedule.format);
   } catch (error) {
     console.warn(`${schedule.dataFile} を読み込めませんでした:`, error);
   }
@@ -450,6 +471,8 @@ async function renderList() {
 
   // No. 表示: vocabStart がある日程（秋学期）は単語番号（951〜）、無ければ 1 から
   const firstNumber = schedule.vocabStart || 1;
+  // 定義形式では q が英語の定義そのものなので、見出し語＋訳の行は出さない
+  const isDefinition = schedule.format === "definition";
 
   selectedWords.forEach(word => {
     const div = document.createElement("div");
@@ -460,8 +483,8 @@ async function renderList() {
         <div class="word">${word.a}</div>
       </div>
       <div class="sentence">${word.q}</div>
-      <div class="translation">${word.jp || ""}</div>
-      ${word.word && word.meaning ? `<div class="meaning"><span class="headword">${word.word}</span> ${word.meaning}</div>` : ""}
+      ${word.jp ? `<div class="translation">${word.jp}</div>` : ""}
+      ${!isDefinition && word.word && word.meaning ? `<div class="meaning"><span class="headword">${word.word}</span> ${word.meaning}</div>` : ""}
     `;
     container.appendChild(div);
   });

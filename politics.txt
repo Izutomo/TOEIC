@@ -1,0 +1,100 @@
+Democracy,A system of government in which power is vested in the people, who exercise it directly or through elected representatives.
+Republic,A form of government in which the country is considered a "public matter" and the head of state is an elected or appointed official, not a monarch.
+Authoritarianism,A form of government characterized by strong central authority, limited individual freedoms, and little political pluralism.
+Totalitarianism,A form of government where the state has total control over all aspects of public and private life.
+Oligarchy,A system of government in which power is held by a small, privileged group.
+Monarchy,A system of government in which a single individual, usually a king or queen, holds power.
+Federalism,A political system in which power is divided between a central government and regional entities, such as states or provinces.
+Separation of powers,The division of government responsibilities into distinct branches, such as the executive, legislative, and judicial, to prevent the concentration of power in one branch.
+Executive branch,The branch of government responsible for enforcing laws and implementing policies.
+Legislative branch,The branch of government responsible for making and passing laws.
+Judicial branch,The branch of government responsible for interpreting and applying the law.
+Constitution,A fundamental document that outlines the structure and operation of a government, as well as the rights and freedoms of its citizens.
+Bureaucracy,A system of government administration composed of non-elected officials who implement and manage policies and programs.
+Sovereignty,The supreme authority and power of a state to govern itself without external interference.
+Civil liberties,Basic individual freedoms protected by law, such as freedom of speech, religion, and the press.
+Civil rights,Legal protections against discrimination and the equal treatment of citizens by the government.
+Constituency,A specific geographic area represented by an elected official.
+Constituent,An individual or group of people within a constituency who are represented by an elected official.
+Federal government,The central government responsible for governing the entire country, as opposed to regional governments.
+State government,Regional government bodies responsible for governing specific areas within a country.
+Local government,Government entities responsible for managing affairs at the community or municipal level.
+International relations,The study of interactions between nations, including diplomacy, trade, and conflict.
+Diplomacy,The practice of conducting negotiations and maintaining relations between countries.
+Political ideology,A set of beliefs and values that guide one's political views and actions.
+Conservatism,A political ideology that advocates for limited government involvement in the economy and traditional values.
+Liberalism,A political ideology that promotes individual liberties, social equality, and government intervention in the economy when necessary.
+Socialism,A political and economic ideology advocating for public ownership of the means of production and wealth redistribution.
+Communism,A political and economic ideology advocating for the abolition of private property and the establishment of a classless society.
+Nationalism,A sense of pride and loyalty toward one's nation, often associated with a desire for self-determination.
+Globalization,The process of increasing interconnectedness and interdependence among countries through trade, communication, and cultural exchange.
+Populism,A political approach that appeals to the interests and emotions of ordinary people against elite or established interests.
+Political party,An organized group of individuals with similar political beliefs and goals that seeks to influence government policy and gain political power.
+Partisanship,Strong support for a particular political party or group, often leading to biased or one-sided views.
+Bipartisanship,Cooperation and agreement between two opposing political parties, often in the interest of national unity or compromise.
+Multiparty system,A political system in which multiple political parties compete for power and representation.
+Two-party system,A political system in which two major political parties dominate the electoral landscape.
+Candidate,An individual who runs for elected office.
+Campaign,A coordinated effort to promote a candidate or a particular issue, often associated with an election.
+Primary election,An election held within a political party to choose the party's candidate for a general election.
+Caucus,A meeting of members of a political party to select candidates or delegates for an upcoming election.
+Gerrymandering,The manipulation of electoral district boundaries to favor one political party or group.
+Lobbying,The practice of influencing government decisions and policies by advocating on behalf of a particular interest or group.
+Interest group,An organized association that seeks to influence government policies on specific issues.
+Grassroots,Political activism or movement that originates from the general population rather than from elite or centralized leadership.
+Public policy,A government's plan of action or course of action in response to specific issues or challenges.
+Welfare state,A government system that provides social programs and assistance to support the well-being of its citizens.
+Political science,The systematic study of politics, government, and political behavior.
+Political theory,The study of political ideas and philosophies, such as democracy, justice, and authority.
+Political philosophy,The examination of fundamental questions about politics, such as the nature of government and the rights of individuals.
+Political economy,The study of how politics and economics are interconnected, particularly in relation to policies and government actions.
+Public administration,The management and operation of government agencies and organizations.
+Public opinion,The collective views, beliefs, and attitudes of the public on political issues.
+Media bias,The perception or reality of media outlets favoring certain political perspectives or parties.
+Propaganda,Information or ideas spread to influence public opinion or promote a particular agenda, often through misleading or biased means.
+Political polarization,The increased ideological division and hostility between different political groups or parties.
+Theocracy,A form of government in which religious leaders hold political authority.
+Secularism,The principle of separating religion from government and public affairs.
+Foreign policy,A government's strategy and actions in dealing with other nations.
+Domestic policy,A government's strategy and actions in addressing issues within its own borders.
+Executive order,A directive issued by the head of state or government that has the force of law.
+Civil society,Voluntary organizations and associations outside of government and the business sector that engage in social and political activities.
+Human rights,Fundamental rights and freedoms that all individuals are entitled to, regardless of their nationality or citizenship.
+Civil disobedience,The deliberate, nonviolent refusal to obey certain laws or government policies as a form of protest.
+Tyranny,A government characterized by oppressive or unjust rule.
+Coup d'état,The sudden and illegal seizure of political power, often by a military or paramilitary group.
+International law,A system of rules and principles governing relations between states and other international actors.
+War,Armed conflict between two or more nations or groups.
+Peace,A state of tranquility and absence of war or conflict.
+Diplomatic immunity,Legal protections and privileges granted to foreign diplomats to ensure their safety and freedom from prosecution.
+Political culture,The shared beliefs, values, and attitudes that shape a society's political behavior and institutions.
+Political socialization,The process through which individuals acquire their political beliefs and values.
+Public opinion poll,A survey that measures the opinions and preferences of a specific population on various political and social issues.
+Interest articulation,The process by which individuals and groups express their political preferences and demands to the government.
+Political participation,Engagement in political activities, such as voting, protesting, or running for office.
+Political legitimacy,The acceptance and recognition of a government's authority and right to rule.
+Political stability,The ability of a government to maintain order and continuity in its policies and operations.
+Political power,The ability to influence or control the behavior and decisions of others or the government.
+Power dynamics,The interactions and relationships among individuals and groups in the context of political influence and authority.
+Checks and balances,Mechanisms in a government system that limit the power of each branch and prevent any single branch from becoming too powerful.
+Rule of law,The principle that all individuals and institutions, including the government, are subject to and accountable under the law.
+Judicial review,The power of the courts to examine and potentially invalidate government actions that are found to be unconstitutional.
+Anarchy,The absence of government or a state of disorder and lawlessness.
+Political corruption,The misuse of public office for personal gain, often involving bribery, embezzlement, or other illegal activities.
+Civil war,An armed conflict within a single country, often involving different groups or regions.
+Partisan politics,The practice of promoting the interests of one's political party over the well-being of the country.
+Geopolitics,The study of the influence of geographical factors on politics and international relations.
+Alliance,A formal agreement between two or more countries to cooperate and support each other in various ways.
+Constitutionality,The quality or state of being in accordance with a country's constitution or laws.
+Political discourse,The exchange of ideas and opinions in the public sphere, often related to politics and governance.
+Policy analysis,The systematic evaluation of public policies to assess their effectiveness and implications.
+National security,The protection of a country's citizens, resources, and interests from external threats and dangers.
+Executive privilege,The concept that certain information and communications within the executive branch of government are confidential and not subject to public disclosure.
+Campaign finance,The financing of political campaigns, including the sources of funding and regulations governing contributions.
+Special interest,A group or organization that advocates for specific policies or issues in government.
+Voter turnout,The percentage of eligible voters who participate in an election.
+Political spectrum,A visual representation of political ideologies and positions, often ranging from left to right or liberal to conservative.
+Coalition government,A government formed by multiple political parties that cooperate to maintain power.
+Political patronage,The practice of giving political appointments or favors to supporters, often used to maintain political control.
+Political dynasty,A family that holds political power and offices over multiple generations.
+Campaign strategy,A plan developed by a political campaign to achieve its goals, including winning elections or promoting specific issues.

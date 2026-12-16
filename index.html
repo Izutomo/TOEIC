@@ -369,7 +369,7 @@ button:disabled {
   <div id="selectionView" class="card">
     <div class="hero">
       <h1>英単語学習</h1>
-      <p>学習する日程と範囲、学習方法（英文の穴埋め／日本語訳から英単語）を選んで、選んだ単語だけで学習できます。</p>
+      <p>学習する日程と範囲、学習方法（英文の穴埋め／日本語訳・定義から英単語）を選んで、選んだ単語だけで学習できます。</p>
     </div>
 
     <div class="section">
@@ -450,10 +450,11 @@ const STORAGE_KEY = "vocabSelectionState";
 //   vocabStart/End : 単語番号で範囲を区切る場合（ラベルは No.951〜960 のようになる）
 //   linesPerRange  : 1範囲あたりの単語数（数値、または範囲ごとの配列）
 //   available      : データファイルを置いたら true にする（false の間は「準備中」と表示）
+//   format         : "definition" なら「用語, 英語の定義」の2列データ（Language in Politics の用語リスト）
 const schedules = [
   {
     id: "2026-04-23",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "4/23 単語学習",
     dataFile: "data.txt",
     startPage: 16,
@@ -462,7 +463,7 @@ const schedules = [
   },
   {
     id: "2026-05-07",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "5/7 単語学習",
     dataFile: "data2.txt",
     startPage: 26,
@@ -471,7 +472,7 @@ const schedules = [
   },
   {
     id: "2026-05-14",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "5/14 単語学習",
     dataFile: "data3.txt",
     startPage: 36,
@@ -480,7 +481,7 @@ const schedules = [
   },
   {
     id: "2026-06-04",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/4 単語学習",
     dataFile: "data4.txt",
     startPage: 46,
@@ -489,7 +490,7 @@ const schedules = [
   },
   {
     id: "2026-06-11",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/11 単語学習",
     dataFile: "data5.txt",
     startPage: 56,
@@ -498,7 +499,7 @@ const schedules = [
   },
   {
     id: "2026-06-18",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/18 単語学習",
     dataFile: "data6.txt",
     startPage: 66,
@@ -507,7 +508,7 @@ const schedules = [
   },
   {
     id: "2026-06-25",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "6/25 単語学習",
     dataFile: "data7.txt",
     startPage: 76,
@@ -516,7 +517,7 @@ const schedules = [
   },
   {
     id: "2026-07-02",
-    term: "2026 春学期",
+    term: "Business English 2026 春学期",
     label: "7/2 単語学習",
     dataFile: "data8.txt",
     startPage: 86,
@@ -529,7 +530,7 @@ const schedules = [
   // そのため startPage は書かず、linesPerRange: 10 のままにしてください。
   {
     id: "2026-10-15",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "10/15 単語学習",
     dataFile: "data9.txt",
     vocabStart: 951,
@@ -539,7 +540,7 @@ const schedules = [
   },
   {
     id: "2026-10-29",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "10/29 単語学習",
     dataFile: "data10.txt",
     vocabStart: 1001,
@@ -549,7 +550,7 @@ const schedules = [
   },
   {
     id: "2026-11-12",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "11/12 単語学習",
     dataFile: "data11.txt",
     vocabStart: 1051,
@@ -559,7 +560,7 @@ const schedules = [
   },
   {
     id: "2026-11-26",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "11/26 単語学習",
     dataFile: "data12.txt",
     vocabStart: 1101,
@@ -569,7 +570,7 @@ const schedules = [
   },
   {
     id: "2026-12-03",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "12/3 単語学習",
     dataFile: "data13.txt",
     vocabStart: 1151,
@@ -579,11 +580,23 @@ const schedules = [
   },
   {
     id: "2026-12-24",
-    term: "2026 秋学期",
+    term: "Business English 2026 秋学期",
     label: "12/24 単語学習",
     dataFile: "data14.txt",
     vocabStart: 1201,
     vocabEnd: 1300,
+    linesPerRange: 10,
+    available: true
+  },
+  // ---- Language in Politics（政治用語リスト。用語と英語の定義）----
+  // format: "definition" のデータは「用語, 英語の定義」の2列。学習方法は「定義から英単語」になる。
+  {
+    id: "politics-vocab-100",
+    term: "Language in Politics",
+    label: "政治用語リスト 100語",
+    dataFile: "politics.txt",
+    format: "definition",
+    vocabStart: 1,
     linesPerRange: 10,
     available: true
   }
@@ -617,12 +630,21 @@ const JAPANESE = /[ぁ-んァ-ン一-龠]/;
 //   3列: 英文（( ) が空所）, 答え, 英文の日本語訳                … 春学期の形式
 //   5列: 英文, 答え, 英文の日本語訳, 見出し語, 単語の日本語訳     … 秋学期の形式
 //        （見出し語と単語の日本語訳は「日本語訳から英単語」の学習に使う）
-function parseData(data) {
+//   定義形式（schedules の format: "definition"）: 用語, 英語の定義  … Language in Politics の形式
+function parseData(data, format) {
   return data
     .trim()
     .split("\n")
     .filter(line => line.trim())
     .map((line, idx) => {
+      // 定義形式（format: "definition"）: 用語, 英語の定義。定義の中のカンマはそのままでよい
+      if (format === "definition") {
+        const comma = line.indexOf(",");
+        const term = (comma >= 0 ? line.slice(0, comma) : line).trim();
+        const definition = comma >= 0 ? line.slice(comma + 1).trim() : "";
+        return { id: idx, q: definition, a: term, jp: "", word: term, meaning: definition, wrongCount: 0, marked: false };
+      }
+
       const fields = line.split(",");
       const n = fields.length;
       const isJapanese = i => JAPANESE.test(fields[i] || "");
@@ -784,19 +806,50 @@ function createScheduleCard(schedule) {
   return card;
 }
 
-// 学習方法。"meaning" は秋学期から導入された「単語の日本語訳だけを見て英単語を書く」形式
-const STUDY_MODES = [
-  { id: "blank", title: "英文の穴埋め", sub: "例文の（ ）に入る英単語を入力" },
-  { id: "meaning", title: "日本語訳から英単語", sub: "単語の日本語訳を見て英単語を入力" }
-];
+// 学習方法。"meaning" は秋学期から導入された「単語の日本語訳だけを見て英単語を書く」形式。
+// 定義形式（format: "definition"）の日程では「英語の定義を見て用語を書く」形式になり、穴埋めは使えない。
+function isDefinitionSchedule(schedule) {
+  return !!schedule && schedule.format === "definition";
+}
 
 function scheduleHasMeanings(schedule) {
   const words = schedule ? scheduleWordsMap[schedule.id] || [] : [];
   return words.some(word => word.word && word.meaning);
 }
 
+function getStudyModes(schedule) {
+  const isDefinition = isDefinitionSchedule(schedule);
+  const meaningAvailable = scheduleHasMeanings(schedule);
+  return [
+    {
+      id: "blank",
+      title: "英文の穴埋め",
+      sub: isDefinition ? "この日程には例文がありません" : "例文の（ ）に入る英単語を入力",
+      disabled: isDefinition
+    },
+    {
+      id: "meaning",
+      title: isDefinition ? "定義から英単語" : "日本語訳から英単語",
+      sub: !meaningAvailable
+        ? (schedule ? "この日程には単語の日本語訳データがありません" : "日程を選ぶと選択できます")
+        : (isDefinition ? "英語の定義を見て用語を入力" : "単語の日本語訳を見て英単語を入力"),
+      disabled: !meaningAvailable
+    }
+  ];
+}
+
+// 選べない学習方法が選ばれていたら、選べる方に切り替える
+function normalizeStudyMode(schedule) {
+  const modes = getStudyModes(schedule);
+  const current = modes.find(mode => mode.id === studyMode);
+  if (!current || current.disabled) {
+    const fallback = modes.find(mode => !mode.disabled);
+    studyMode = fallback ? fallback.id : "blank";
+  }
+}
+
 function getStudyModeTitle() {
-  const mode = STUDY_MODES.find(item => item.id === studyMode);
+  const mode = getStudyModes(getSelectedSchedule()).find(item => item.id === studyMode);
   return mode ? mode.title : "";
 }
 
@@ -804,12 +857,21 @@ function getExpectedAnswer(word) {
   return studyMode === "meaning" ? word.word : word.a;
 }
 
+// 用語の各単語の頭文字だけを残し、残りを _ にする（定義形式のヒント。例: S_________ o_ p_____）
+function maskTerm(term) {
+  return (term || "").replace(/[^\s\-]+/g, part => part[0] + "_".repeat(part.length - 1));
+}
+
 function applyModeToStudyView() {
   const isMeaning = studyMode === "meaning";
+  const isDefinition = isDefinitionSchedule(getSelectedSchedule());
   const orderSuffix = questionOrder === "number" ? "（番号順）" : "";
-  document.getElementById("studyTitle").innerText = (isMeaning ? "日本語訳から英単語" : "穴埋め学習") + orderSuffix;
-  document.getElementById("translationToggleLabel").innerText = isMeaning ? "例文をヒントとして表示" : "日本語訳を表示";
-  document.getElementById("answer").placeholder = isMeaning ? "英単語を入力" : "答えを入力";
+  const title = isMeaning ? (isDefinition ? "定義から英単語" : "日本語訳から英単語") : "穴埋め学習";
+  document.getElementById("studyTitle").innerText = title + orderSuffix;
+  document.getElementById("translationToggleLabel").innerText = isMeaning
+    ? (isDefinition ? "頭文字をヒントとして表示" : "例文をヒントとして表示")
+    : "日本語訳を表示";
+  document.getElementById("answer").placeholder = isMeaning ? (isDefinition ? "用語を入力" : "英単語を入力") : "答えを入力";
 }
 
 function renderModeOptions() {
@@ -817,28 +879,21 @@ function renderModeOptions() {
   container.innerHTML = "";
 
   const schedule = getSelectedSchedule();
-  const meaningAvailable = scheduleHasMeanings(schedule);
-  if (studyMode === "meaning" && !meaningAvailable) {
-    studyMode = "blank";
-  }
+  normalizeStudyMode(schedule);
 
-  STUDY_MODES.forEach(mode => {
-    const isDisabled = mode.id === "meaning" && !meaningAvailable;
+  getStudyModes(schedule).forEach(mode => {
     const isSelected = studyMode === mode.id;
-    const sub = !isDisabled
-      ? mode.sub
-      : (schedule ? "この日程には単語の日本語訳データがありません" : "日程を選ぶと選択できます");
     const card = document.createElement("label");
-    card.className = "option-card" + (isSelected ? " selected" : "") + (isDisabled ? " disabled" : "");
+    card.className = "option-card" + (isSelected ? " selected" : "") + (mode.disabled ? " disabled" : "");
     card.innerHTML = `
       <div class="option-title">
-        <input type="radio" name="studyMode" value="${mode.id}" ${isSelected ? "checked" : ""} ${isDisabled ? "disabled" : ""}>
+        <input type="radio" name="studyMode" value="${mode.id}" ${isSelected ? "checked" : ""} ${mode.disabled ? "disabled" : ""}>
         ${mode.title}
       </div>
-      <div class="option-sub">${sub}</div>
+      <div class="option-sub">${mode.sub}</div>
     `;
 
-    if (!isDisabled) {
+    if (!mode.disabled) {
       card.querySelector("input").addEventListener("change", () => {
         studyMode = mode.id;
         renderModeOptions();
@@ -1087,8 +1142,11 @@ function showQuestion() {
     questionNoEl.classList.remove("hidden");
   }
   // 穴埋め: 英文を出題し、ヒントは日本語訳 / 日本語訳から英単語: 単語の日本語訳を出題し、ヒントは例文
+  // 定義形式: 英語の定義を出題し、ヒントは用語の頭文字と文字数（例: D________）
   questionEl.innerText = isMeaning ? current.meaning : current.q;
-  const hint = isMeaning ? current.q : current.jp;
+  const hint = isMeaning
+    ? (isDefinitionSchedule(schedule) ? maskTerm(current.word) : current.q)
+    : current.jp;
   if (showTranslation && hint) {
     translationEl.innerText = hint;
     translationEl.classList.remove("hidden");
@@ -1241,7 +1299,8 @@ function restoreState() {
   refreshPageRanges();
   showTranslation = !!state.showTranslation;
   document.getElementById("translationToggle").checked = showTranslation;
-  studyMode = state.studyMode === "meaning" && scheduleHasMeanings(getSelectedSchedule()) ? "meaning" : "blank";
+  studyMode = state.studyMode === "meaning" ? "meaning" : "blank";
+  normalizeStudyMode(getSelectedSchedule());
   questionOrder = state.questionOrder === "number" ? "number" : "random";
   applyModeToStudyView();
 
@@ -1275,7 +1334,7 @@ async function loadAllSchedules() {
     try {
       const response = await fetch(`${schedule.dataFile}?v=${Date.now()}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      scheduleWordsMap[schedule.id] = parseData(await response.text());
+      scheduleWordsMap[schedule.id] = parseData(await response.text(), schedule.format);
     } catch (error) {
       // 1つのファイルが読めなくても、他の日程は使えるようにする
       console.warn(`${schedule.dataFile} を読み込めませんでした:`, error);
