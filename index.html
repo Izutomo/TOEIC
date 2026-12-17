@@ -380,6 +380,89 @@ button:disabled {
   min-width: 1.4em;
 }
 
+.match-hint {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.match-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.match-chip {
+  width: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #fff;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.match-chip.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.match-chip.wrong {
+  background: #fff1eb;
+  border-color: var(--ng);
+  color: var(--ng);
+}
+
+.match-chip.done {
+  display: none;
+}
+
+.match-defs {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.match-def {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  cursor: pointer;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.match-def.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.match-def.matched {
+  border-color: var(--ok);
+  background: #ecfdf3;
+  cursor: default;
+}
+
+.match-def.wrong {
+  border-color: var(--ng);
+  background: #fff1eb;
+}
+
+.match-def-answer {
+  margin-top: 6px;
+  font-weight: bold;
+  color: var(--ok);
+}
+
+.match-def-answer:empty {
+  display: none;
+}
+
 .explanation {
   margin-top: 10px;
   padding: 12px 14px;
@@ -431,7 +514,7 @@ button:disabled {
   <div id="selectionView" class="card">
     <div class="hero">
       <h1>英単語学習</h1>
-      <p>学習する日程と範囲、学習方法（英文の穴埋め／日本語訳・定義から英単語／選択問題）を選んで、選んだ単語だけで学習できます。</p>
+      <p>学習する日程と範囲、学習方法（英文の穴埋め／日本語訳・定義から英単語／マッチング／選択問題）を選んで、選んだ単語だけで学習できます。</p>
     </div>
 
     <div class="section">
@@ -486,9 +569,15 @@ button:disabled {
       <div id="questionNo" class="question-no hidden"></div>
       <h3 id="question">Loading...</h3>
       <p id="translation" class="hidden"></p>
+      <div id="matchingArea" class="hidden">
+        <p class="match-hint">単語を選んでから、対応する定義をタップしてください（定義を先に選んでも構いません）。</p>
+        <div id="matchWords" class="match-words"></div>
+        <div id="matchDefs" class="match-defs"></div>
+        <button id="nextSetButton" class="secondary hidden" onclick="nextMatchingSet()">次のセットへ</button>
+      </div>
       <div id="choiceList" class="choice-list hidden"></div>
       <input type="text" id="answer" placeholder="答えを入力">
-      <button class="primary" onclick="checkAnswer()">回答</button>
+      <button id="submitButton" class="primary" onclick="checkAnswer()">回答</button>
       <button id="nextButton" class="secondary hidden" onclick="nextQuestion()">次の問題へ</button>
       <p id="result"></p>
       <div id="explanation" class="explanation hidden"></div>
@@ -908,7 +997,7 @@ function isChoiceSchedule(schedule) {
 
 // 「間違えた問題」とみなす回数。選択問題は答えを見せたら次へ進むので1回、入力式は3回
 function hardThreshold() {
-  return studyMode === "choice" ? 1 : 3;
+  return studyMode === "choice" || studyMode === "matching" ? 1 : 3;
 }
 
 // 番号の表示: 選択問題は「問1」、それ以外は「No.951」のように表示する
@@ -930,21 +1019,21 @@ function getStudyModes(schedule) {
   if (isChoiceSchedule(schedule)) {
     return [{ id: "choice", title: "選択問題", sub: "5つの選択肢から正しいものを選ぶ", disabled: false }];
   }
-  const isDefinition = isDefinitionSchedule(schedule);
+  if (isDefinitionSchedule(schedule)) {
+    // Language in Politics のテストはマッチング形式（1セクション10問）
+    const available = scheduleHasMeanings(schedule);
+    return [
+      { id: "matching", title: "マッチング", sub: "単語と定義のカードを結ぶ（1セット10問）", disabled: !available },
+      { id: "meaning", title: "定義から英単語", sub: "英語の定義を見て用語を入力", disabled: !available }
+    ];
+  }
   const meaningAvailable = scheduleHasMeanings(schedule);
   return [
-    {
-      id: "blank",
-      title: "英文の穴埋め",
-      sub: isDefinition ? "この日程には例文がありません" : "例文の（ ）に入る英単語を入力",
-      disabled: isDefinition
-    },
+    { id: "blank", title: "英文の穴埋め", sub: "例文の（ ）に入る英単語を入力", disabled: false },
     {
       id: "meaning",
-      title: isDefinition ? "定義から英単語" : "日本語訳から英単語",
-      sub: !meaningAvailable
-        ? (schedule ? "この日程には単語の日本語訳データがありません" : "日程を選ぶと選択できます")
-        : (isDefinition ? "英語の定義を見て用語を入力" : "単語の日本語訳を見て英単語を入力"),
+      title: "日本語訳から英単語",
+      sub: meaningAvailable ? "単語の日本語訳を見て英単語を入力" : (schedule ? "この日程には単語の日本語訳データがありません" : "日程を選ぶと選択できます"),
       disabled: !meaningAvailable
     }
   ];
@@ -977,17 +1066,21 @@ function maskTerm(term) {
 function applyModeToStudyView() {
   const isMeaning = studyMode === "meaning";
   const isChoice = studyMode === "choice";
+  const isMatching = studyMode === "matching";
   const isDefinition = isDefinitionSchedule(getSelectedSchedule());
   const orderSuffix = questionOrder === "number" ? "（番号順）" : "";
-  const title = isChoice ? "選択問題" : isMeaning ? (isDefinition ? "定義から英単語" : "日本語訳から英単語") : "穴埋め学習";
+  const title = isChoice ? "選択問題"
+    : isMatching ? "マッチング"
+    : isMeaning ? (isDefinition ? "定義から英単語" : "日本語訳から英単語")
+    : "穴埋め学習";
   document.getElementById("studyTitle").innerText = title + orderSuffix;
   document.getElementById("translationToggleLabel").innerText = isMeaning
     ? (isDefinition ? "頭文字をヒントとして表示" : "例文をヒントとして表示")
     : "日本語訳を表示";
   document.getElementById("answer").placeholder = isMeaning ? (isDefinition ? "用語を入力" : "英単語を入力") : "答えを入力";
-  // 選択問題ではヒント表示は使わない
-  document.querySelector(".study-tools").classList.toggle("hidden", isChoice);
-  document.getElementById("hardModeLabel").innerText = isChoice ? "間違えた問題モード" : "よく間違える問題モード";
+  // 選択問題・マッチングではヒント表示は使わない
+  document.querySelector(".study-tools").classList.toggle("hidden", isChoice || isMatching);
+  document.getElementById("hardModeLabel").innerText = isChoice || isMatching ? "間違えた問題モード" : "よく間違える問題モード";
 }
 
 function renderModeOptions() {
@@ -1198,6 +1291,7 @@ function rebuildList() {
 
   sortForStudy(currentList);
   index = 0;
+  matchMistakes = 0;
 }
 
 function updateHardModeCount() {
@@ -1212,7 +1306,7 @@ function showQuestion() {
   const translationEl = document.getElementById("translation");
   const resultEl = document.getElementById("result");
   const answerInput = document.getElementById("answer");
-  const submitButton = document.querySelector(".question-box .primary");
+  const submitButton = document.getElementById("submitButton");
   const restartButton = document.getElementById("restartButton");
   const questionNoEl = document.getElementById("questionNo");
   const choiceListEl = document.getElementById("choiceList");
@@ -1228,7 +1322,21 @@ function showQuestion() {
   explanationEl.innerText = "";
   explanationEl.classList.add("hidden");
   nextButton.classList.add("hidden");
-  answerInput.classList.toggle("hidden", isChoice);
+  const isMatching = studyMode === "matching";
+  document.getElementById("matchingArea").classList.add("hidden");
+  document.getElementById("nextSetButton").classList.add("hidden");
+  questionEl.classList.remove("hidden");
+  answerInput.classList.toggle("hidden", isChoice || isMatching);
+  submitButton.classList.toggle("hidden", isMatching);
+
+  if (isMatching) {
+    // マッチング: 単語チップと定義カードを表示する（1セット10問）
+    translationEl.innerText = "";
+    translationEl.classList.add("hidden");
+    answerInput.disabled = true;
+    showMatchingSet();
+    return;
+  }
 
   if (!currentList.length) {
     questionEl.innerText = hardMode ? "よく間違えた問題がまだありません" : "問題がありません";
@@ -1407,11 +1515,174 @@ function checkChoiceAnswer(current, result) {
     explanationEl.innerText = current.explanation;
     explanationEl.classList.remove("hidden");
   }
-  document.querySelector(".question-box .primary").disabled = true;
+  document.getElementById("submitButton").disabled = true;
   document.getElementById("nextButton").classList.remove("hidden");
   document.getElementById("score").innerText = `正解数: ${correct}`;
   updateHardModeCount();
   saveState();
+}
+
+// ---- マッチング（単語と定義のカードを結ぶ）----
+const MATCH_SET_SIZE = 10;
+let matchSelectedWordId = null;
+let matchSelectedDefId = null;
+let matchMistakes = 0;
+
+function getMatchingSets() {
+  const sets = [];
+  for (let i = 0; i < currentList.length; i += MATCH_SET_SIZE) {
+    sets.push(currentList.slice(i, i + MATCH_SET_SIZE));
+  }
+  return sets;
+}
+
+function showMatchingSet() {
+  const questionEl = document.getElementById("question");
+  const resultEl = document.getElementById("result");
+  const sets = getMatchingSets();
+  matchSelectedWordId = null;
+  matchSelectedDefId = null;
+  resultEl.innerText = "";
+  resultEl.className = "";
+
+  if (!sets.length) {
+    questionEl.innerText = hardMode ? "間違えた問題がまだありません" : "問題がありません";
+    document.getElementById("progress").innerText = "0 / 0";
+    document.getElementById("score").innerText = `ミス: ${matchMistakes}`;
+    return;
+  }
+
+  if (index >= sets.length) {
+    questionEl.innerText = "終了！";
+    document.getElementById("progress").innerText = `${sets.length} / ${sets.length} セット`;
+    document.getElementById("score").innerText = `ミス: ${matchMistakes}`;
+    resultEl.innerText = "同じ範囲でもう一度学習できます。";
+    resultEl.className = "ok";
+    document.getElementById("restartButton").classList.remove("hidden");
+    return;
+  }
+
+  const set = sets[index];
+  questionEl.classList.add("hidden");
+  document.getElementById("matchingArea").classList.remove("hidden");
+
+  // 単語チップはシャッフル、定義カードは出題順（番号順またはランダム）のまま
+  const words = [...set];
+  shuffle(words);
+  const wordsEl = document.getElementById("matchWords");
+  const defsEl = document.getElementById("matchDefs");
+  wordsEl.innerHTML = "";
+  defsEl.innerHTML = "";
+  words.forEach(word => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "match-chip";
+    chip.dataset.id = word.id;
+    chip.innerText = word.word;
+    chip.addEventListener("click", () => selectMatchWord(word.id));
+    wordsEl.appendChild(chip);
+  });
+  set.forEach(word => {
+    const card = document.createElement("div");
+    card.className = "match-def";
+    card.dataset.id = word.id;
+    card.innerHTML = `<div class="match-def-text">${escapeHtml(word.meaning)}</div><div class="match-def-answer"></div>`;
+    card.addEventListener("click", () => selectMatchDef(word.id));
+    defsEl.appendChild(card);
+  });
+  updateMatchingProgress();
+}
+
+function updateMatchingProgress() {
+  const sets = getMatchingSets();
+  const set = sets[index] || [];
+  const matched = document.querySelectorAll("#matchDefs .match-def.matched").length;
+  document.getElementById("progress").innerText = `${matched} / ${set.length} 組（セット ${Math.min(index + 1, sets.length)} / ${sets.length}）`;
+  document.getElementById("score").innerText = `ミス: ${matchMistakes}`;
+}
+
+function selectMatchWord(id) {
+  const chip = document.querySelector(`#matchWords .match-chip[data-id="${id}"]`);
+  if (!chip || chip.classList.contains("done")) return;
+  const already = matchSelectedWordId === id;
+  document.querySelectorAll("#matchWords .match-chip").forEach(el => el.classList.remove("selected"));
+  matchSelectedWordId = already ? null : id;
+  if (!already) chip.classList.add("selected");
+  tryMatch();
+}
+
+function selectMatchDef(id) {
+  const card = document.querySelector(`#matchDefs .match-def[data-id="${id}"]`);
+  if (!card || card.classList.contains("matched")) return;
+  const already = matchSelectedDefId === id;
+  document.querySelectorAll("#matchDefs .match-def").forEach(el => el.classList.remove("selected"));
+  matchSelectedDefId = already ? null : id;
+  if (!already) card.classList.add("selected");
+  tryMatch();
+}
+
+// 単語と定義が両方選ばれたら照合する。間違いは定義側の単語の wrongCount に数える
+function tryMatch() {
+  if (matchSelectedWordId === null || matchSelectedDefId === null) return;
+  const wordId = matchSelectedWordId;
+  const defId = matchSelectedDefId;
+  matchSelectedWordId = null;
+  matchSelectedDefId = null;
+  const chip = document.querySelector(`#matchWords .match-chip[data-id="${wordId}"]`);
+  const card = document.querySelector(`#matchDefs .match-def[data-id="${defId}"]`);
+  const resultEl = document.getElementById("result");
+  const target = currentList.find(word => word.id === defId);
+  if (!chip || !card || !target) return;
+  chip.classList.remove("selected");
+  card.classList.remove("selected");
+
+  if (wordId === defId) {
+    chip.classList.add("done");
+    card.classList.add("matched");
+    card.querySelector(".match-def-answer").innerText = target.word;
+    resultEl.innerText = "正解！";
+    resultEl.className = "ok";
+    correct++;
+    target.marked = false;
+    if (hardMode && target.wrongCount >= hardThreshold()) {
+      target.wrongCount = 0;
+    }
+  } else {
+    chip.classList.add("wrong");
+    card.classList.add("wrong");
+    setTimeout(() => {
+      chip.classList.remove("wrong");
+      card.classList.remove("wrong");
+    }, 600);
+    resultEl.innerText = `不正解: 「${chip.innerText}」の定義ではありません`;
+    resultEl.className = "ng";
+    matchMistakes++;
+    target.marked = true;
+    target.wrongCount++;
+  }
+  syncCurrentToSelected(target);
+  updateHardModeCount();
+  updateMatchingProgress();
+  saveState();
+
+  const sets = getMatchingSets();
+  const matched = document.querySelectorAll("#matchDefs .match-def.matched").length;
+  if (matched >= (sets[index] || []).length) {
+    if (index + 1 < sets.length) {
+      resultEl.innerText = "このセットは完了！";
+      resultEl.className = "ok";
+      document.getElementById("nextSetButton").classList.remove("hidden");
+    } else {
+      index++;
+      showQuestion();
+    }
+  }
+}
+
+function nextMatchingSet() {
+  index++;
+  saveState();
+  showQuestion();
 }
 
 function nextQuestion() {
@@ -1511,7 +1782,7 @@ function restoreState() {
   refreshPageRanges();
   showTranslation = !!state.showTranslation;
   document.getElementById("translationToggle").checked = showTranslation;
-  studyMode = ["meaning", "choice"].includes(state.studyMode) ? state.studyMode : "blank";
+  studyMode = ["meaning", "choice", "matching"].includes(state.studyMode) ? state.studyMode : "blank";
   normalizeStudyMode(getSelectedSchedule());
   questionOrder = state.questionOrder === "number" ? "number" : "random";
   applyModeToStudyView();
