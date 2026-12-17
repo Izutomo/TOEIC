@@ -128,6 +128,37 @@ button {
   margin-right: 10px;
 }
 
+.question-text {
+  font-weight: bold;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.choice-review {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.choice-review li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  line-height: 1.6;
+  color: #4b5b6b;
+}
+
+.choice-review li.correct {
+  background: #ecfdf3;
+  color: #15803d;
+  font-weight: bold;
+}
+
+.choice-letter {
+  font-weight: bold;
+  color: var(--accent);
+  margin-right: 4px;
+}
+
 .empty {
   text-align: center;
   color: var(--sub);
@@ -305,6 +336,17 @@ const schedules = [
     vocabStart: 1,
     linesPerRange: 10,
     available: true
+  },
+  // ---- 異文化マネジメント論（選択問題。1行 = 問題文|選択肢A|…|正解の記号|解説）----
+  {
+    id: "icm-test-2026-12-18",
+    term: "異文化マネジメント論",
+    label: "12/18 テスト対策 100問",
+    dataFile: "icm.txt",
+    format: "choice",
+    vocabStart: 1,
+    linesPerRange: 10,
+    available: true
   }
 ];
 
@@ -315,12 +357,26 @@ const JAPANESE = /[ぁ-んァ-ン一-龠]/;
 //   5列: 英文, 答え, 英文の日本語訳, 見出し語, 単語の日本語訳     … 秋学期の形式
 //        （見出し語と単語の日本語訳は「日本語訳から英単語」の学習に使う）
 //   定義形式（schedules の format: "definition"）: 用語, 英語の定義  … Language in Politics の形式
+//   選択問題形式（format: "choice"）: 問題文|選択肢A|選択肢B|…|正解の記号|解説  … 異文化マネジメント論の形式
 function parseData(data, format) {
   return data
     .trim()
     .split("\n")
     .filter(line => line.trim())
     .map((line, idx) => {
+      // 選択問題形式（format: "choice"）: 問題文|選択肢A|選択肢B|…|正解の記号|解説（任意）
+      if (format === "choice") {
+        const parts = line.split("|").map(part => part.trim());
+        let answerIndex = -1;
+        for (let i = parts.length - 1; i > 0; i--) {
+          if (/^[A-F]$/.test(parts[i])) { answerIndex = i; break; }
+        }
+        const options = answerIndex > 0 ? parts.slice(1, answerIndex) : parts.slice(1);
+        const answer = answerIndex > 0 ? parts[answerIndex] : "";
+        const explanation = answerIndex > 0 ? parts.slice(answerIndex + 1).join("|") : "";
+        return { id: idx, q: parts[0], a: answer, jp: "", word: "", meaning: "", options, explanation };
+      }
+
       // 定義形式（format: "definition"）: 用語, 英語の定義。定義の中のカンマはそのままでよい
       if (format === "definition") {
         const comma = line.indexOf(",");
@@ -385,9 +441,18 @@ function buildRangeLabel(schedule, rangeIndex, start, end) {
     return `P${startPage}&P${startPage + 1}`;
   }
   if (schedule.vocabStart) {
-    return `No.${schedule.vocabStart + start}〜${schedule.vocabStart + end - 1}`;
+    return `${numberPrefix(schedule)}${schedule.vocabStart + start}〜${schedule.vocabStart + end - 1}`;
   }
   return `範囲${rangeIndex + 1}`;
+}
+
+// 番号の表示: 選択問題は「問1」、それ以外は「No.951」のように表示する
+function numberPrefix(schedule) {
+  return schedule && schedule.format === "choice" ? "問" : "No.";
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function loadSelectionFromQueryOrStorage() {
@@ -473,10 +538,31 @@ async function renderList() {
   const firstNumber = schedule.vocabStart || 1;
   // 定義形式では q が英語の定義そのものなので、見出し語＋訳の行は出さない
   const isDefinition = schedule.format === "definition";
+  const isChoice = schedule.format === "choice";
 
   selectedWords.forEach(word => {
     const div = document.createElement("div");
     div.className = "word-card";
+
+    // 選択問題: 問題文、選択肢（正解に ✓）、解説を表示する
+    if (isChoice) {
+      const options = (word.options || []).map((text, i) => {
+        const letter = String.fromCharCode(65 + i);
+        const isCorrect = letter === word.a;
+        return `<li class="${isCorrect ? "correct" : ""}"><span class="choice-letter">${letter}.</span>${escapeHtml(text)}${isCorrect ? " ✓" : ""}</li>`;
+      }).join("");
+      div.innerHTML = `
+      <div class="word-head">
+        <div class="word-no">問${firstNumber + word.id}</div>
+        <div class="question-text">${escapeHtml(word.q)}</div>
+      </div>
+      <ol class="choice-review">${options}</ol>
+      ${word.explanation ? `<div class="meaning">${escapeHtml(word.explanation)}</div>` : ""}
+      `;
+      container.appendChild(div);
+      return;
+    }
+
     div.innerHTML = `
       <div class="word-head">
         <div class="word-no">No.${firstNumber + word.id}</div>
